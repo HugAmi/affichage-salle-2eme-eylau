@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>2ème Salle de Réunion — Disponibilité</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --panel: #13161e;
+      --border: #1e2230;
+      --accent: #c8f564;
+      --accent2: #4af0c8;
+      --text: #e8eaf0;
+      --muted: #5a5f72;
+      --danger: #ff5e5e;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      overflow: hidden;
+    }
+
+    /* Subtle grid texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      grid-template-rows: 100vh;
+      height: 100vh;
+    }
+
+    /* ─── LEFT PANEL ─── */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 36px 28px;
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      gap: 32px;
+    }
+
+    .room-label {
+      font-family: 'Fraunces', serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .room-name {
+      font-family: 'Fraunces', serif;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Clock */
+    .clock-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .clock {
+      font-family: 'Fraunces', serif;
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      color: var(--accent);
+      line-height: 1;
+      animation: pulse-clock 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse-clock {
+      from { opacity: 1; }
+      to { opacity: 0.85; }
+    }
+
+    .date {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* Status badge */
+    .status-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      transition: all 0.4s ease;
+    }
+
+    .status-badge.libre {
+      background: rgba(200, 245, 100, 0.08);
+      border: 1px solid rgba(200, 245, 100, 0.3);
+      color: var(--accent);
+    }
+
+    .status-badge.occupee {
+      background: rgba(255, 94, 94, 0.08);
+      border: 1px solid rgba(255, 94, 94, 0.3);
+      color: var(--danger);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .libre .dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: blink 2s infinite;
+    }
+
+    .occupee .dot {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Info block */
+    .info-block {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .info-row span:last-child {
+      color: var(--accent2);
+    }
+
+    .refresh-note {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      opacity: 0.6;
+      margin-top: 4px;
+    }
+
+    /* ─── RIGHT PANEL (iframe) ─── */
+    .iframe-wrapper {
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .iframe-wrapper::before {
+      content: 'Chargement du planning…';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: #aaa;
+      background: #f5f5f5;
+      z-index: 0;
+    }
+
+    iframe {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Thin accent bar at top */
+    .accent-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+<div class="accent-bar"></div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="room-label">Salle de réunion</div>
+      <div class="room-name">2ème Réunion Hall</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="clock-block">
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date">chargement…</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="status-block">
+      <div class="status-label">Statut actuel</div>
+      <div class="status-badge libre" id="status-badge">
+        <div class="dot"></div>
+        <span id="status-text">Disponible</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="info-block">
+      <div class="info-row">
+        <span>Durée min.</span>
+        <span>30 min</span>
+      </div>
+      <div class="info-row">
+        <span>Réservation</span>
+        <span>En ligne →</span>
+      </div>
+      <div class="info-row">
+        <span>Mise à jour</span>
+        <span id="last-refresh">—</span>
+      </div>
+      <div class="refresh-note">↻ Rafraîchi toutes les 5 minutes</div>
+    </div>
+  </aside>
+
+  <!-- IFRAME KOALENDAR -->
+  <div class="iframe-wrapper">
+    <iframe
+      id="koalendar-frame"
+      src="https://koalendar.com/e/2eme-reunion-hall?embed=true"
+      loading="eager"
+      allow="payment"
+      title="Planning 2ème Réunion Hall"
+    ></iframe>
+  </div>
+
+</div>
+
+<script>
+  // ── HORLOGE ──
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock').textContent = h + ':' + m;
+
+    const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+    const months = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    const day = days[now.getDay()];
+    const date = now.getDate();
+    const month = months[now.getMonth()];
+    const year = now.getFullYear();
+    document.getElementById('date').textContent = `${day} ${date} ${month} ${year}`;
+
+    document.getElementById('last-refresh').textContent = h + ':' + m;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ── AUTO-REFRESH IFRAME toutes les 5 min ──
+  setInterval(() => {
+    const frame = document.getElementById('koalendar-frame');
+    frame.src = frame.src; // force reload
+  }, 5 * 60 * 1000);
+
+  // ── NOTE : le statut "Libre/Occupée" ne peut pas être détecté automatiquement
+  // sans accès à l'API ou au calendrier. Il est affiché comme "Disponible" par défaut.
+  // Pour le rendre dynamique, connectez Koalendar à Google Calendar et
+  // interrogez l'API Google Calendar.
+</script>
+
+</body>
+</html>
